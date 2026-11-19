@@ -2,6 +2,11 @@ FROM caddy:2 AS caddy_bin
 
 FROM chromadb/chroma:latest
 
+USER root
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=caddy_bin /usr/bin/caddy /usr/bin/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY start.sh /start.sh
@@ -13,7 +18,6 @@ ENV IS_PERSISTENT=TRUE \
     ANONYMIZED_TELEMETRY=FALSE \
     PORT=8000
 
-VOLUME ["/data"]
 EXPOSE 8000
 
 ENTRYPOINT ["/bin/sh", "/start.sh"]

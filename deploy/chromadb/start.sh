@@ -24,6 +24,16 @@ fi
 CHROMA_PID=$!
 
 # Wait for local ChromaDB /api/v2/heartbeat before opening external ingress
+if command -v curl >/dev/null 2>&1; then
+  PROBE_MODE="curl"
+elif command -v python3 >/dev/null 2>&1; then
+  PROBE_MODE="python3"
+else
+  echo "ERROR: Neither curl nor python3 is installed to check ChromaDB readiness." >&2
+  kill "$CHROMA_PID" 2>/dev/null || true
+  exit 1
+fi
+
 READY=0
 i=0
 while [ "$i" -lt 45 ]; do
@@ -31,13 +41,13 @@ while [ "$i" -lt 45 ]; do
     echo "ERROR: ChromaDB process exited during startup." >&2
     exit 1
   fi
-  if command -v curl >/dev/null 2>&1; then
-    if curl -fsS http://127.0.0.1:8001/api/v2/heartbeat >/dev/null 2>&1; then
+  if [ "$PROBE_MODE" = "curl" ]; then
+    if curl -fsS --max-time 2 http://127.0.0.1:8001/api/v2/heartbeat >/dev/null 2>&1; then
       READY=1
       break
     fi
   else
-    if python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/v2/heartbeat', timeout=1)" >/dev/null 2>&1; then
+    if python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/v2/heartbeat', timeout=2)" >/dev/null 2>&1; then
       READY=1
       break
     fi
