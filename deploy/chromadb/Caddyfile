@@ -1,0 +1,32 @@
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8000} {
+	@health {
+		path /health
+	}
+	handle @health {
+		rewrite * /api/v2/heartbeat
+		reverse_proxy 127.0.0.1:8001
+	}
+
+	@authorized {
+		header X-Chroma-Token {$CHROMA_AUTH_TOKEN}
+	}
+	@authorized_bearer {
+		header Authorization "Bearer {$CHROMA_AUTH_TOKEN}"
+	}
+
+	handle @authorized {
+		reverse_proxy 127.0.0.1:8001
+	}
+	handle @authorized_bearer {
+		reverse_proxy 127.0.0.1:8001
+	}
+
+	handle {
+		respond "Unauthorized: invalid or missing ChromaDB auth token" 401
+	}
+}

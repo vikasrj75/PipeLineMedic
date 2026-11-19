@@ -1,0 +1,21 @@
+services:
+  chromadb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pipelinemedic-chromadb
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/data
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: "/data"
+      CHROMA_AUTH_TOKEN: "${CHROMA_API_KEY:-change-me-strong-token}"
+      ANONYMIZED_TELEMETRY: "FALSE"
+      PORT: "8000"
+
+volumes:
+  chroma_data:
+    driver: local

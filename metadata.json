@@ -1,0 +1,6 @@
+{
+  "name": "PipelineMedic",
+  "description": "Your Intelligent CI/CD Failure Investigation Agent — investigates failed CI/CD pipelines, isolates root causes, recalls historical incidents via ChromaDB, and recommends human-approved fixes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
